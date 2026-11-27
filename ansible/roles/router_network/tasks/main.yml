@@ -22,7 +22,7 @@
       name: br-lan
       type: bridge
       ports: "{{ router_network_lan_ports }}"
-      ipv6: '0'
+      ipv6: '1'
     autocommit: true
   notify: reload network
 
