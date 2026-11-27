@@ -107,7 +107,9 @@ def open_drift_issue():
     if st == 200:
         try:
             for issue in json.loads(body):
-                if "pull_request" not in issue:
+                # GitHub omits `pull_request` for issues; Forgejo always
+                # includes it (null for issues) — test truthiness, not presence.
+                if not issue.get("pull_request"):
                     return issue
         except json.JSONDecodeError:
             pass
