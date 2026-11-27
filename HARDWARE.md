@@ -35,9 +35,9 @@ Scope: network hardware only (router, travel router, APs, switches, controller).
 
 All three APs are running **stock TP-Link/Omada firmware**, not OpenWrt. Evidence on each: TP-Link HTTPD (`Server: TP-LINK HTTPD/1.0`), cert `CN=omadaeap.net` (self-signed, 2019–2039), and an unauthenticated `POST /data/login.json` returning the model as `dutMode`. The repo's `aps.yml` / `ap_*` roles are **unapplied drafts** — they have never managed these devices (SSH/telnet are closed; the playbook assumes OpenWrt + dropbear). The Omada-managed config (SSID, channels, roaming) lives in the controller, not in this repo.
 
-> Note: the gatus checks still label these endpoints `Garage AP` / `Basement AP` / `Backyard AP` — those names are **stale**. Current names (per owner, 2026-11-27): `north-ap` (.2), `south-ap` (.3), `outdoor-ap` (.4). Gatus should be renamed to match; gatus config lives in the k8s cluster, not this repo.
+> Note: the gatus checks label these endpoints `Garage AP` (.2 = south-ap), `Basement AP` (.3 = north-ap) and `Backyard AP` (.4 = backyard-ap). The names predate the current north/south naming and live in the k8s cluster, not this repo — they should be renamed there or simply ignored.
 
-| | north-ap | south-ap | outdoor-ap |
+| | south-ap | north-ap | backyard-ap |
 |---|---|---|---|
 | Model | EAP245 | EAP245 | **EAP110-Outdoor** |
 | IP | 192.168.1.2 | 192.168.1.3 | 192.168.1.4 |
@@ -132,7 +132,7 @@ Kubernetes cluster at `192.168.42.0/24`. Node names from gatus (group `nodes`):
 4. **Omada controller:** decide whether it stays (then document it and back up its config/site export) or goes (re-flash path above).
 5. **10G plan doc** — rewritten 2026-11-27 around the free HPE 2530s, T-Mobile fiber 1/1 as the WAN ceiling, and the surviving items (main↔TOR fiber, `drone-04` DAC, deferred router DAC). Its open-questions list is the current to-do for the backbone work.
 6. `README.md` “Access points” section and `ansible/inventory/prod.yml` comments (“TP-Link EAP245 v3 running OpenWrt, managed by aps.yml”) describe the aspirational state as if it were real — misleading as written; worth annotating or rewriting.
-7. ~~`prod.yml` had the two EAP245s swapped~~ **Fixed 2026-11-27** (`north-ap` → `.2`, `south-ap` → `.3`; `outdoor-ap` added; misleading "OpenWrt/managed by aps.yml" comment replaced with an unapplied-draft note). Still true: gatus endpoint names for the APs are stale (`Garage/Basement/Backyard AP`) and live in the cluster, not this repo. `README.md`'s AP section still shows the old `south-ap`→`.2` / `north-ap`→`.3` mapping.
+7. ~~`prod.yml` had the two EAP245s swapped~~ **Resolved 2026-11-27 by physical test**: north-ap unplugged at the switch → `192.168.1.3` went dark, confirming north-ap = .3, south-ap = .2 (the original repo mapping). `backyard-ap` added for `.4`; misleading "OpenWrt/managed by aps.yml" comment replaced with an unapplied-draft note. Gatus endpoint names for the APs are stale aliases (`Garage AP`/`Basement AP`) living in the cluster, not this repo. `README.md`'s AP section still shows stale channel/comment text but its `.2`=south / `.3`=north mapping is correct.
 
 ## Quick reference
 
@@ -140,9 +140,9 @@ Kubernetes cluster at `192.168.42.0/24`. Node names from gatus (group `nodes`):
 |---|---|---|---|---|
 | Router | 192.168.1.1 / 100.124.132.94 | SSH (tailnet), LuCI 80/443 | This repo | In sync (presumably; playbook not run just now) |
 | Travel router (GL-AXT1800) | unknown (offline) | — | This repo (claimed, never exercised) | Draft/inventory stub only |
-| north-ap (EAP245) | 192.168.1.2 | Omada HTTPS/443 | Omada controller | Draft only, never applied |
-| south-ap (EAP245) | 192.168.1.3 | Omada HTTPS/443 | Omada controller | Draft only, never applied |
-| outdoor-ap (EAP110-Outdoor) | 192.168.1.4 | Omada HTTPS/443 | Omada controller | Absent |
+| south-ap (EAP245) | 192.168.1.2 | Omada HTTPS/443 | Omada controller | Draft only, never applied |
+| north-ap (EAP245) | 192.168.1.3 | Omada HTTPS/443 | Omada controller | Draft only, never applied |
+| backyard-ap (EAP110-Outdoor) | 192.168.1.4 | Omada HTTPS/443 | Omada controller | Absent |
 | Omada controller (on drone-02, in-cluster) | 192.168.42.22:8043 | HTTPS | Kubernetes (no gitOps repo seen) | Absent |
 | tor-switch-01 (2530-48G-2SFP+) | 192.168.1.11 | Telnet/SSH/HTTP | Unknown | Absent |
 | core-switch-01 (2530-48G-2SFP+) | 192.168.1.12 | Telnet/SSH/HTTP | Unknown | Absent |
