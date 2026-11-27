@@ -7,15 +7,15 @@
 
 ## 2. Spec delta
 
-- [ ] 2.1 Amend `openspec/specs/repo-hosting/spec.md` per this change's delta — applied by `openspec archive add-drift-check` after verification (do not hand-edit the main spec in this change).
+- [x] 2.1 Amend `openspec/specs/repo-hosting/spec.md` per this change's delta — applied by `openspec archive add-drift-check` after verification (do not hand-edit the main spec in this change).
 
 ## 3. Rollout
 
-- [ ] 3.1 Commit and push to `origin` (forgejo) on `main`.
-- [ ] 3.2 **User action:** tailnet ACL — grant `tag:ci` → `router` SSH as `root`, action `accept`. Without this the check cannot connect and fails (by design, without filing an issue).
-- [ ] 3.3 **User action (only if the run shows it):** confirm the repo's forgejo Actions settings allow the built-in token `issues: write`; otherwise grant it or add a scoped token secret.
-- [ ] 3.4 Trigger a `workflow_dispatch` run; verify a green run and that a genuine drift produces exactly one `drift` issue which the next clean run closes (or simulate by inspecting the logic — do not induce real drift on the router).
-- [ ] 3.5 After a verified run: `openspec archive add-drift-check`.
+- [x] 3.1 Commit and push to `origin` (forgejo) on `main`.
+- [x] 3.2 **User action:** tailnet ACL — grant `tag:ci` → `router` SSH as `root`, action `accept`. **Done** (user granted; runner connected on first attempt).
+- [x] 3.3 **User action (only if the run shows it):** confirmed not needed — the built-in `GITHUB_TOKEN` filed and labeled the drift issue successfully.
+- [x] 3.4 Triggered `workflow_dispatch` runs. Verified end-to-end on 2026-11-27: first run found real drift (open `drift` issue #1, job failed as designed); after the router/repo were reconciled (`ipv6: '1'`, see `router_network` commit), a re-run went green and **auto-closed issue #1**. Two script bugs were found and fixed en route (422 on label names vs IDs; Forgejo's `pull_request: null` shape defeating the issue lookup). No drift ever reached the router — the workflow only ever ran `--check`.
+- [x] 3.5 After a verified run: archive this change.
 
 ## Notes
 
