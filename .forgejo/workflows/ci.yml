@@ -15,17 +15,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install ansible-core and collections
-        run: |
-          set -euo pipefail
-          python3 -m pip --version >/dev/null 2>&1 || dnf install -y python3-pip
-          python3 -m pip install --disable-pip-version-check --break-system-packages \
-            "ansible-core>=2.17,<3"
-          ansible-galaxy collection install -r ansible/requirements.yml
-
+      # The runner is a bootc image: /usr is read-only and has no pip/dnf
+      # path we can rely on, so the syntax check runs inside a throwaway
+      # container. The host only needs podman, which it has.
       - name: Syntax-check playbooks
-        working-directory: ansible
         run: |
           set -euo pipefail
-          ansible-playbook router.yml --syntax-check
-          ansible-playbook aps.yml --syntax-check
+          podman run --rm -v "$PWD:/work:Z" -w /work \
+            docker.io/library/python:3.13-slim \
+            bash -c '
+              set -euo pipefail
+              pip install --quiet "ansible-core>=2.17,<3"
+              ansible-galaxy collection install -r ansible/requirements.yml
+              cd ansible
+              ansible-playbook router.yml --syntax-check
+              ansible-playbook aps.yml --syntax-check
+            '
