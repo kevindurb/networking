@@ -13,10 +13,10 @@
 
 ## 3. Cut over and archive
 
-- [ ] 3.1 Archive GitHub: `gh repo archive kevindurb/networking --yes`. Verify `gh repo view kevindurb/networking --json isArchived` reports `true`.
-- [ ] 3.2 Retarget the local remote: `git remote set-url origin ssh://git@forgejo-ssh.beaver-cloud.ts.net/kevindurb/networking.git`; drop or rename the temporary `forgejo` remote and (optionally) keep the GitHub URL as a read-only `github` remote. Verify `git remote -v` and a `git fetch origin` succeed.
-- [ ] 3.3 Sweep for other clones on this machine and other machines that will need `git remote set-url origin` (note: only this machine is verifiable from here — flag to owner for the rest).
-- [ ] 3.4 Confirm nothing in the repo or docs still presents GitHub as the source of truth (grep for `github.com/kevindurb/networking`). Update any stragglers found.
+- [x] 3.1 Archive GitHub: `gh repo archive kevindurb/networking --yes`. Verify `gh repo view kevindurb/networking --json isArchived` reports `true`.
+- [x] 3.2 Retarget the local remote: `git remote set-url origin ssh://git@forgejo-ssh.beaver-cloud.ts.net/kevindurb/networking.git`; drop or rename the temporary `forgejo` remote and (optionally) keep the GitHub URL as a read-only `github` remote. Verify `git remote -v` and a `git fetch origin` succeed.
+- [x] 3.3 Sweep for other clones on this machine and other machines that will need `git remote set-url origin` (note: only this machine is verifiable from here — flag to owner for the rest).
+- [x] 3.4 Confirm nothing in the repo or docs still presents GitHub as the source of truth (grep for `github.com/kevindurb/networking`). Update any stragglers found.
 
 ## Workflow follow-up
 
