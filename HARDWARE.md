@@ -132,7 +132,7 @@ Kubernetes cluster at `192.168.42.0/24`. Node names from gatus (group `nodes`):
 4. **Omada controller:** decide whether it stays (then document it and back up its config/site export) or goes (re-flash path above).
 5. **10G plan doc** — rewritten 2026-11-27 around the free HPE 2530s, T-Mobile fiber 1/1 as the WAN ceiling, and the surviving items (main↔TOR fiber, `drone-04` DAC, deferred router DAC). Its open-questions list is the current to-do for the backbone work.
 6. `README.md` “Access points” section and `ansible/inventory/prod.yml` comments (“TP-Link EAP245 v3 running OpenWrt, managed by aps.yml”) describe the aspirational state as if it were real — misleading as written; worth annotating or rewriting.
-7. **`prod.yml` has the two EAP245s swapped vs current reality.** Repo says `south-ap`=192.168.1.2 and `north-ap`=192.168.1.3; owner states `.2` is **north-ap** and `.3` is **south-ap**. (Doesn't affect anything while the aps playbook is unapplied, but it will bite the first time someone runs it.) Gatus endpoint names for the APs are also stale (Garage/Basement/Backyard) and live in the cluster, not this repo.
+7. ~~`prod.yml` had the two EAP245s swapped~~ **Fixed 2026-11-27** (`north-ap` → `.2`, `south-ap` → `.3`; `outdoor-ap` added; misleading "OpenWrt/managed by aps.yml" comment replaced with an unapplied-draft note). Still true: gatus endpoint names for the APs are stale (`Garage/Basement/Backyard AP`) and live in the cluster, not this repo. `README.md`'s AP section still shows the old `south-ap`→`.2` / `north-ap`→`.3` mapping.
 
 ## Quick reference
 
