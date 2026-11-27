@@ -81,6 +81,27 @@ def req(method, path, payload=None):
     except Exception as e:  # network error: report, don't crash the verdict path blindly
         return 0, str(e)
 
+# Forgejo's issue API expects label IDs (not names) in the create body,
+# so resolve (creating if needed) the `drift` label once up front.
+def drift_label_id():
+    st, body = req("GET", f"/repos/{repo}/labels?limit=100")
+    if st == 200:
+        try:
+            for label in json.loads(body):
+                if label.get("name") == "drift":
+                    return label.get("id")
+        except json.JSONDecodeError:
+            pass
+    st, body = req("POST", f"/repos/{repo}/labels",
+                   {"name": "drift", "color": "d73a4a", "description": "Drift detected by the scheduled check"})
+    if st in (200, 201):
+        try:
+            return json.loads(body).get("id")
+        except json.JSONDecodeError:
+            return None
+    print(f"[drift] warning: could not ensure 'drift' label (http {st}): {body[:200]}")
+    return None
+
 def open_drift_issue():
     st, body = req("GET", f"/repos/{repo}/issues?state=open&labels=drift&type=issues&per_page=10")
     if st == 200:
@@ -96,10 +117,7 @@ def run_line():
     return f"\n\nRun: {run_url}" if run_url else ""
 
 if changed > 0:
-    # Make sure the label exists (ignore failure — it may already exist).
-    if token:
-        req("POST", f"/repos/{repo}/labels",
-            {"name": "drift", "color": "d73a4a", "description": "Drift detected by the scheduled check"})
+    label_id = drift_label_id() if token else None
     body = (
         f"The scheduled drift check found **{changed} changed task(s)** on `{target}` "
         f"(`ansible-playbook --check --diff`, nothing was applied).\n\n"
@@ -111,18 +129,26 @@ if changed > 0:
     if not token:
         print("[drift] no TOKEN available; cannot file issue", file=sys.stderr)
         sys.exit(1)
+    issue_payload = {"title": f"Drift detected on {target}", "body": body}
+    if label_id is not None:
+        issue_payload["labels"] = [label_id]
+    else:
+        print("[drift] warning: creating issue without the 'drift' label (unavailable)")
     issue = open_drift_issue()
     if issue:
         st, out = req("POST", f"/repos/{repo}/issues/{issue['number']}/comments", {"body": body})
         print(f"[drift] commented on existing issue #{issue['number']} (http {st})")
+        if st >= 400:
+            print(f"[drift] response: {out[:500]}")
     else:
-        st, out = req("POST", f"/repos/{repo}/issues",
-                      {"title": f"Drift detected on {target}", "body": body, "labels": ["drift"]})
+        st, out = req("POST", f"/repos/{repo}/issues", issue_payload)
         try:
             num = json.loads(out).get("number", "?")
         except Exception:
             num = "?"
         print(f"[drift] opened issue #{num} (http {st})")
+        if st >= 400:
+            print(f"[drift] response: {out[:500]}")
     sys.exit(1)
 
 # changed == 0 — clean run; auto-close any open drift issue.
