@@ -3,12 +3,12 @@
 ## 1. CI workflow on the main branch
 
 - [x] 1.1 Create `.forgejo/workflows/ci.yml`: `on: [push, pull_request]`, `runs-on: [self-hosted, linux]`, checkout via `actions/checkout@v4`, install `ansible-core` (pinned major) via pip, `ansible-galaxy collection install -r ansible/requirements.yml`, then `ansible-playbook --syntax-check` on `ansible/router.yml` and `ansible/aps.yml` (working-directory `ansible/`). Verify the playbooks pass locally with the same commands before committing.: `on: [push, pull_request]`, `runs-on: [self-hosted, linux]`, checkout via `actions/checkout@v4`, install `ansible-core` (pinned major) via pip, `ansible-galaxy collection install -r ansible/requirements.yml`, then `ansible-playbook --syntax-check` on `ansible/router.yml` and `ansible/aps.yml` (working-directory `ansible/`). Verify the playbooks pass locally with the same commands before committing.
-- [ ] 1.2 Commit the workflow to `main` and push to `github.com/kevindurb/networking` (last normal GitHub push). Verify `git ls-remote origin main` matches local `main`.
+- [x] 1.2 Commit the workflow to `main` and push to `github.com/kevindurb/networking` (last normal GitHub push). Verify `git ls-remote origin main` matches local `main`.
 
 ## 2. Create and seed the forgejo repo
 
-- [ ] 2.1 With push-to-create enabled, `git remote add forgejo ssh://git@forgejo-ssh.beaver-cloud.ts.net/kevindurb/networking.git && git push forgejo main` creates the repo implicitly. Verify `curl -s https://forgejo.beaver-cloud.ts.net/api/v1/repos/kevindurb/networking` returns 200. Fallback if the push is rejected: owner creates the empty repo in the web UI (public to tailnet, no README/license/gitignore) and the push is retried.
-- [ ] 2.2 Verify the push-created repo's visibility is public-to-tailnet (push-to-create may default private); flip it in repo settings if needed. Verify `git ls-remote forgejo main` matches local `main` and the GitHub SHA.
+- [x] 2.1 With push-to-create enabled, `git remote add forgejo ssh://git@forgejo-ssh.beaver-cloud.ts.net/kevindurb/networking.git && git push forgejo main` creates the repo implicitly. Verify `curl -s https://forgejo.beaver-cloud.ts.net/api/v1/repos/kevindurb/networking` returns 200. Fallback if the push is rejected: owner creates the empty repo in the web UI (public to tailnet, no README/license/gitignore) and the push is retried.
+- [x] 2.2 Verify the push-created repo's visibility is public-to-tailnet (push-to-create may default private); flip it in repo settings if needed. Verify `git ls-remote forgejo main` matches local `main` and the GitHub SHA.
 - [ ] 2.3 Watch the `ci` workflow run on forgejo (web UI or `GET /api/v1/repos/kevindurb/networking/actions/runs`); it MUST go green. If red, fix on `main`, push to both remotes, and re-verify — do not proceed to archival while CI is red.
 
 ## 3. Cut over and archive
