@@ -86,17 +86,13 @@ needs the vault password for the SSID/PSK; the recipes read it from
 `~/.vault_pass` (override with `ANSIBLE_VAULT_PASSWORD_FILE`). The playbooks are
 idempotent and do not run automatically.
 
-### Scheduled drift check
+### Drift check (manual)
 
-The `drift` Forgejo workflow (`.forgejo/workflows/drift.yml`) runs
-`ansible-playbook router.yml --check --diff` on the self-hosted runner weekly
-(Sundays 06:00 UTC) and on demand via *Run workflow*. It never applies
-changes. If anything reports `changed`, the job fails and a `drift` issue is
-opened (or updated) on this repo; the next clean run closes it. The router is
-the only target; the runner reaches it over Tailscale SSH, which requires the
-tailnet ACL to allow `tag:ci` → `router` SSH as `root`. No secrets are stored
-in Forgejo for this. The APs and travel router are deliberately not checked
-(stock firmware / unmanaged).
+The weekly scheduled drift check was retired with the forgejo migration
+(2026-12-28): it ran on the self-hosted runner, which reached the router
+over Tailscale SSH. Use `just check` (a `--check --diff` dry run, nothing is
+applied) to detect drift on demand. The APs and travel router are
+deliberately not checked (stock firmware / unmanaged).
 
 ## Manual steps (not automated)
 
